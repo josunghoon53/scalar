@@ -14,12 +14,15 @@ export function traverse(
     const currentPath = [...path, key]
 
     if (Array.isArray(value)) {
-      result[key] = value.map((item, index) => {
+      result[key] = value.flatMap((item, index) => {
         if (typeof item === 'object' && !Array.isArray(item) && item !== null) {
-          return traverse(item, transform, [...currentPath, index.toString()])
+          const transformed = traverse(item, transform, [...currentPath, index.toString()])
+
+          // Drop the items the transform rejected, instead of leaving `undefined` holes in the array
+          return transformed === undefined ? [] : [transformed]
         }
 
-        return item
+        return [item]
       })
 
       continue
